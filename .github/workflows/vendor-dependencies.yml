@@ -1,0 +1,61 @@
+# Re-fetches the Jitsi SDK and opens a PR to update it if it's different from what's in the repository
+name: Vendor dependencies
+on:
+    workflow_dispatch: {}
+    schedule:
+        - cron: "0 6 * * 1,3,5" # Every Monday, Wednesday and Friday at 6am UTC
+
+permissions: {} # We use ELEMENT_BOT_TOKEN instead
+
+jobs:
+    update:
+        strategy:
+            matrix:
+                include:
+                    - name: Jitsi
+                      branch: actions/jitsi-update
+                      command: vendor:jitsi
+                      automerge: false
+                    - name: Playwright Docker images
+                      branch: actions/playwright-image-updates
+                      command: vendor:playwright-docker
+                      automerge: true
+        name: Update ${{ matrix.name }}
+        runs-on: ubuntu-24.04
+        steps:
+            - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+
+            - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061 # v4
+            - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6
+              with:
+                  cache: "pnpm"
+                  node-version: "lts/*"
+
+            - name: Install Deps
+              run: "pnpm install --frozen-lockfile"
+
+            - name: Update
+              run: pnpm "$CMD"
+              env:
+                  CMD: ${{ matrix.command }}
+
+            - name: Create Pull Request
+              id: cpr
+              uses: peter-evans/create-pull-request@c0f553fe549906ede9cf27b5156039d195d2ece0 # v8
+              with:
+                  token: ${{ secrets.ELEMENT_BOT_TOKEN }}
+                  branch: ${{ matrix.branch }}
+                  delete-branch: true
+                  title: Update vendored ${{ matrix.name }}
+                  commit-message: Update vendored ${{ matrix.name }}
+                  labels: |
+                      T-Task
+
+            - name: Enable automerge and auto-approve PR
+              run: |
+                  gh pr merge --merge --auto "$PR_NUMBER"
+                  gh pr review --approve "$PR_NUMBER"
+              if: matrix.automerge && steps.cpr.outputs.pull-request-operation == 'created'
+              env:
+                  GH_TOKEN: ${{ secrets.ELEMENT_BOT_TOKEN }}
+                  PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
