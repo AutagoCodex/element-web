@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import React, { type JSX, type ReactNode, useState } from "react";
+import React, { type JSX, type ReactNode, useEffect, useState } from "react";
 
 import { UpdateCheckStatus } from "../../../BasePlatform";
 import PlatformPeg from "../../../PlatformPeg";
@@ -17,6 +17,7 @@ import { _t } from "../../../languageHandler";
 import InlineSpinner from "../../../components/views/elements/InlineSpinner";
 import AccessibleButton from "../../../components/views/elements/AccessibleButton";
 import { type CheckUpdatesPayload } from "../../../dispatcher/payloads/CheckUpdatesPayload";
+import { getDesktopUpdateBadgeRelease, hasPendingDesktopUpdate } from "../../../utils/desktopUpdates";
 
 function installUpdate(): void {
     PlatformPeg.get()?.installUpdate();
@@ -33,17 +34,7 @@ function getStatusText(status: UpdateCheckStatus, errorDetail?: string): ReactNo
         case UpdateCheckStatus.Downloading:
             return _t("update|downloading");
         case UpdateCheckStatus.Ready:
-            return _t(
-                "update|new_version_available",
-                {},
-                {
-                    a: (sub) => (
-                        <AccessibleButton kind="link_inline" onClick={installUpdate}>
-                            {sub}
-                        </AccessibleButton>
-                    ),
-                },
-            );
+            return _t("update|ready_to_install");
     }
 }
 
@@ -52,15 +43,59 @@ const doneStatuses = [UpdateCheckStatus.Ready, UpdateCheckStatus.Error, UpdateCh
 const UpdateCheckButton: React.FC = () => {
     const [state, setState] = useState<CheckUpdatesPayload | null>(null);
 
+    useEffect(() => {
+        let cancelled = false;
+        const platform = PlatformPeg.get();
+        if (!platform) {
+            return () => {
+                cancelled = true;
+            };
+        }
+
+        void platform
+            .canSelfUpdate()
+            .then(async (canSelfUpdate) => {
+                if (!canSelfUpdate || cancelled) {
+                    return;
+                }
+
+                const hasPendingUpdate = await hasPendingDesktopUpdate(() => platform.getAppVersion());
+                if (hasPendingUpdate && !cancelled) {
+                    setState({
+                        action: Action.CheckUpdates,
+                        status: UpdateCheckStatus.Ready,
+                    });
+                }
+            })
+            .catch(() => {
+                // no-op
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
     const onCheckForUpdateClick = (): void => {
         setState(null);
         PlatformPeg.get()?.startUpdateCheck();
     };
 
     useDispatcher(dis, ({ action, ...params }) => {
-        if (action === Action.CheckUpdates) {
-            setState(params as CheckUpdatesPayload);
+        if (action !== Action.CheckUpdates) {
+            return;
         }
+
+        const payload = params as CheckUpdatesPayload;
+        if (payload.status === UpdateCheckStatus.NotAvailable && getDesktopUpdateBadgeRelease()) {
+            setState({
+                action: Action.CheckUpdates,
+                status: UpdateCheckStatus.Ready,
+            });
+            return;
+        }
+
+        setState(payload);
     });
 
     const busy = !!state && !doneStatuses.includes(state.status);
@@ -76,12 +111,19 @@ const UpdateCheckButton: React.FC = () => {
     }
 
     return (
-        <React.Fragment>
-            <AccessibleButton onClick={onCheckForUpdateClick} kind="primary_outline" disabled={busy}>
-                {_t("update|check_action")}
-            </AccessibleButton>
+        <div className="mx_UpdateCheckButton">
+            <div className="mx_UpdateCheckButton_actions">
+                <AccessibleButton onClick={onCheckForUpdateClick} kind="primary_outline" disabled={busy}>
+                    {_t("update|check_action")}
+                </AccessibleButton>
+                {state?.status === UpdateCheckStatus.Ready && (
+                    <AccessibleButton onClick={installUpdate} kind="primary">
+                        {_t("action|update")}
+                    </AccessibleButton>
+                )}
+            </div>
             {suffix}
-        </React.Fragment>
+        </div>
     );
 };
 

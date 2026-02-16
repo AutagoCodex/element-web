@@ -49,9 +49,11 @@ Please see LICENSE files in the repository root for full details.
             align-items: center;
         }
 
-        svg {
-            /* align with settings label */
+        .mx_QuickSettingsButton_iconContainer {
             margin-right: 14px;
+        }
+
+        svg {
             /* required to set the icon width when into a flex container */
             width: 24px;
             flex-shrink: 0;
@@ -62,6 +64,26 @@ Please see LICENSE files in the repository root for full details.
             color: $secondary-content !important;
         }
     }
+}
+
+.mx_QuickSettingsButton_iconContainer {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mx_QuickSettingsButton_updateBadge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background-color: var(--cpd-color-bg-action-primary-rest);
+    box-shadow: 0 0 0 1px var(--cpd-color-bg-canvas-default);
+    pointer-events: none;
 }
 
 .mx_QuickSettingsButton_ContextMenuWrapper .mx_ContextualMenu {

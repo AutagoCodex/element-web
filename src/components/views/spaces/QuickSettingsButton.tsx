@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import React, { type JSX } from "react";
+import React, { type JSX, useEffect, useState } from "react";
 import classNames from "classnames";
 import {
     OverflowHorizontalIcon,
@@ -31,6 +31,14 @@ import QuickThemeSwitcher from "./QuickThemeSwitcher";
 import Modal from "../../../Modal";
 import DevtoolsDialog from "../dialogs/DevtoolsDialog";
 import { SdkContextClass } from "../../../contexts/SDKContext";
+import PlatformPeg from "../../../PlatformPeg";
+import { useDispatcher } from "../../../hooks/useDispatcher";
+import { type CheckUpdatesPayload } from "../../../dispatcher/payloads/CheckUpdatesPayload";
+import { UpdateCheckStatus } from "../../../BasePlatform";
+import {
+    getDesktopUpdateBadgeRelease,
+    hasPendingDesktopUpdate,
+} from "../../../utils/desktopUpdates";
 
 const QuickSettingsButton: React.FC<{
     isPanelCollapsed: boolean;
@@ -44,6 +52,63 @@ const QuickSettingsButton: React.FC<{
     const developerModeEnabled = useSettingValue("developerMode");
     // "Favourites" and "People" meta spaces are not available in the new room list
     const newRoomListEnabled = useSettingValue("feature_new_room_list");
+    const [showUpdateBadge, setShowUpdateBadge] = useState(false);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const platform = PlatformPeg.get();
+        if (!platform) {
+            return () => {
+                cancelled = true;
+            };
+        }
+
+        void platform
+            .canSelfUpdate()
+            .then(async (canSelfUpdate) => {
+                if (!canSelfUpdate || cancelled) {
+                    setShowUpdateBadge(false);
+                    return;
+                }
+
+                const hasPendingUpdate = await hasPendingDesktopUpdate(() => platform.getAppVersion());
+                if (!cancelled) {
+                    setShowUpdateBadge(hasPendingUpdate);
+                }
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setShowUpdateBadge(false);
+                }
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    useDispatcher(defaultDispatcher, ({ action, ...params }) => {
+        if (action !== Action.CheckUpdates) {
+            return;
+        }
+
+        const updatePayload = params as CheckUpdatesPayload;
+        switch (updatePayload.status) {
+            case UpdateCheckStatus.Ready:
+            case UpdateCheckStatus.Downloading:
+                setShowUpdateBadge(true);
+                break;
+            case UpdateCheckStatus.NotAvailable:
+            case UpdateCheckStatus.Error:
+                if (!getDesktopUpdateBadgeRelease()) {
+                    setShowUpdateBadge(false);
+                }
+                break;
+            default:
+                break;
+        }
+    });
 
     let contextMenu: JSX.Element | undefined;
     if (menuDisplayed && handle.current) {
@@ -147,7 +212,10 @@ const QuickSettingsButton: React.FC<{
             aria-expanded={!isPanelCollapsed}
         >
             <>
-                <SettingsSolidIcon />
+                <span className="mx_QuickSettingsButton_iconContainer">
+                    <SettingsSolidIcon />
+                    {showUpdateBadge && <span className="mx_QuickSettingsButton_updateBadge" aria-hidden="true" />}
+                </span>
                 {/* This is dirty, but we need to add the label to the indicator icon */}
                 {!isPanelCollapsed && (
                     <Text className="mx_QuickSettingsButton_label" as="span" size="md" title={_t("common|settings")}>

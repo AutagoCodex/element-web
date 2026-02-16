@@ -14,6 +14,7 @@ import RoomProvider from "./RoomProvider";
 import UserProvider from "./UserProvider";
 import EmojiProvider from "./EmojiProvider";
 import NotifProvider from "./NotifProvider";
+import GifProvider from "./GifProvider";
 import { timeout } from "../utils/promise";
 import { type ICommand } from "./AutocompleteProvider";
 import type AutocompleteProvider from "./AutocompleteProvider";
@@ -40,7 +41,7 @@ export interface ICompletion {
     href?: string;
 }
 
-const PROVIDERS = [UserProvider, RoomProvider, EmojiProvider, NotifProvider, CommandProvider, SpaceProvider];
+const PROVIDERS = [UserProvider, RoomProvider, EmojiProvider, NotifProvider, CommandProvider, GifProvider, SpaceProvider];
 
 // Providers will get rejected if they take longer than this.
 const PROVIDER_COMPLETION_TIMEOUT = 3000;

@@ -79,3 +79,44 @@ export const PillCompletion = (props: IPillCompletionProps): JSX.Element => {
         </div>
     );
 };
+
+interface IGifCompletionProps extends Omit<ITextualCompletionProps, "title"> {
+    previewUrl: string;
+    title: string;
+}
+
+export const GifCompletion = (props: IGifCompletionProps): JSX.Element => {
+    const {
+        previewUrl,
+        title,
+        subtitle,
+        description,
+        className,
+        "aria-selected": ariaSelectedAttribute,
+        ref,
+        ...restProps
+    } = props;
+
+    return (
+        <div
+            {...restProps}
+            className={classNames("mx_Autocomplete_Completion_gif", className)}
+            role="option"
+            aria-selected={ariaSelectedAttribute}
+            ref={ref}
+        >
+            <img
+                className="mx_Autocomplete_Completion_gif_preview"
+                src={previewUrl}
+                alt={title}
+                loading="lazy"
+                decoding="async"
+            />
+            <div className="mx_Autocomplete_Completion_gif_metadata">
+                <span className="mx_Autocomplete_Completion_title">{title}</span>
+                <span className="mx_Autocomplete_Completion_subtitle">{subtitle}</span>
+                <span className="mx_Autocomplete_Completion_description">{description}</span>
+            </div>
+        </div>
+    );
+};

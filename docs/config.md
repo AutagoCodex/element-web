@@ -513,6 +513,23 @@ set this value to the following at a minimum:
 }
 ```
 
+To enable `/gif` composer search with GIPHY, configure:
+
+```json
+{
+    "giphy": {
+        "api_key": "YOUR_GIPHY_API_KEY",
+        "limit": 20,
+        "rating": "pg-13"
+    }
+}
+```
+
+`api_key` is required. `limit` and `rating` are optional (`limit` defaults to `8`, `rating` defaults to `pg-13`).
+
+Users can also configure their own GIPHY API key in **Settings → Preferences → Images, GIFs and videos**.
+Per-user settings are stored locally and take precedence over `config.json`, while still falling back to `config.json` when no personal key is set.
+
 ## Identity servers
 
 The identity server is used for inviting other users to a room via third party

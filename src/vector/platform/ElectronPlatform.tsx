@@ -31,8 +31,8 @@ import InfoDialog from "../../components/views/dialogs/InfoDialog";
 import Spinner from "../../components/views/elements/Spinner";
 import { Action } from "../../dispatcher/actions";
 import { type ActionPayload } from "../../dispatcher/payloads";
-import { showToast as showUpdateToast } from "../../toasts/UpdateToast";
 import { type CheckUpdatesPayload } from "../../dispatcher/payloads/CheckUpdatesPayload";
+import { clearDesktopUpdateBadge, setDesktopUpdateBadgeRelease } from "../../utils/desktopUpdates";
 import ToastStore from "../../stores/ToastStore";
 import GenericExpiringToast from "../../components/views/toasts/GenericExpiringToast";
 import { BreadcrumbsStore } from "../../stores/BreadcrumbsStore";
@@ -254,14 +254,12 @@ export default class ElectronPlatform extends BasePlatform {
         void this.ipc.call("breadcrumbs", rooms);
     };
 
-    private onUpdateDownloaded = async (ev: Event, { releaseNotes, releaseName }: SquirrelUpdate): Promise<void> => {
+    private onUpdateDownloaded = (_ev: Event, { releaseName }: SquirrelUpdate): void => {
+        setDesktopUpdateBadgeRelease(releaseName);
         dis.dispatch<CheckUpdatesPayload>({
             action: Action.CheckUpdates,
             status: UpdateCheckStatus.Ready,
         });
-        if (this.shouldShowUpdate(releaseName)) {
-            showUpdateToast(await this.getAppVersion(), releaseName, releaseNotes);
-        }
     };
 
     public getHumanReadableName(): string {
@@ -398,6 +396,7 @@ export default class ElectronPlatform extends BasePlatform {
         // IPC to the main process to install the update, since quitAndInstall
         // doesn't fire the before-quit event so the main process needs to know
         // it should exit.
+        clearDesktopUpdateBadge();
         this.electron.send("install_update");
     }
 

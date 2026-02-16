@@ -67,8 +67,42 @@
     overflow-y: scroll;
 }
 
+.mx_Autocomplete_Completion_container_gif {
+    margin: 12px;
+    height: 100%;
+    overflow-y: scroll;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+}
+
+.mx_Autocomplete_Completion_gif {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid $primary-hairline-color;
+    cursor: pointer;
+    color: $primary-content;
+}
+
+.mx_Autocomplete_Completion_gif_preview {
+    width: 100%;
+    height: 112px;
+    object-fit: cover;
+    background: $header-panel-bg-color;
+}
+
+.mx_Autocomplete_Completion_gif_metadata {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px;
+}
+
 @container roomview (height >= 0px) {
-    .mx_Autocomplete_Completion_container_pill {
+    .mx_Autocomplete_Completion_container_pill,
+    .mx_Autocomplete_Completion_container_gif {
         max-height: 40cqh;
     }
 }

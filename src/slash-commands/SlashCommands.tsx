@@ -60,6 +60,7 @@ import { Command } from "./command";
 import { goto, join } from "./join";
 import { manuallyVerifyDevice } from "../components/views/dialogs/ManualDeviceKeyVerificationDialog";
 import upgraderoom from "./upgraderoom/upgraderoom";
+import gif from "./gif";
 import { emoticon } from "./emoticon";
 
 export { CommandCategories, Command };
@@ -96,6 +97,7 @@ export const Commands = [
         },
         category: CommandCategories.messages,
     }),
+    gif,
     upgraderoom,
     new Command({
         command: "jumptodate",

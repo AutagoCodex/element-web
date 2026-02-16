@@ -35,6 +35,7 @@ import { type BooleanSettingKey } from "../../../../../settings/Settings.tsx";
 import { MediaPreviewAccountSettings } from "./MediaPreviewAccountSettings.tsx";
 import { InviteRulesAccountSetting } from "./InviteRulesAccountSettings.tsx";
 import SettingsDropdown from "../../../elements/SettingsDropdown.tsx";
+import GiphyUserSettings from "./GiphyUserSettings";
 
 interface IProps {
     closeSettingsFn(success: boolean): void;
@@ -352,6 +353,7 @@ export default class PreferencesUserSettingsTab extends React.Component<IProps, 
 
                     <SettingsSubsection heading={_t("settings|preferences|media_heading")} formWrap>
                         {this.renderGroup(PreferencesUserSettingsTab.IMAGES_AND_VIDEOS_SETTINGS)}
+                        <GiphyUserSettings />
                     </SettingsSubsection>
 
                     <SettingsSubsection heading={_t("common|timeline")} formWrap>

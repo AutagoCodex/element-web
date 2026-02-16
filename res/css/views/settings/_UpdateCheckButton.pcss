@@ -1,4 +1,5 @@
 /*
+Copyright 2026 New Vector Ltd.
 Copyright 2024 New Vector Ltd.
 Copyright 2020 The Matrix.org Foundation C.I.C.
 
@@ -6,6 +7,19 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+.mx_UpdateCheckButton {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.mx_UpdateCheckButton_actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
 .mx_UpdateCheckButton_summary {
-    margin-left: 16px;
+    color: var(--cpd-color-text-secondary);
 }

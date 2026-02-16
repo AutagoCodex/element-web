@@ -209,10 +209,11 @@ export default class HelpUserSettingsTab extends React.Component<EmptyObject, IS
             },
         );
 
-        let updateButton: JSX.Element | undefined;
-        if (this.state.canUpdate) {
-            updateButton = <UpdateCheckButton />;
-        }
+        const updateSectionContent = this.state.canUpdate ? (
+            <UpdateCheckButton />
+        ) : (
+            <SettingsSubsectionText>{_t("update|unavailable")}</SettingsSubsectionText>
+        );
 
         let bugReportingSection;
         if (SdkConfig.get().bug_report_endpoint_url) {
@@ -259,9 +260,9 @@ export default class HelpUserSettingsTab extends React.Component<EmptyObject, IS
                                 {cryptoVersion}
                                 <br />
                             </CopyableText>
-                            {updateButton}
                         </SettingsSubsectionText>
                     </SettingsSubsection>
+                    <SettingsSubsection heading={_t("action|update")}>{updateSectionContent}</SettingsSubsection>
                     {this.renderLegal()}
                     {this.renderCredits()}
                     <SettingsSubsection heading={_t("common|advanced")}>

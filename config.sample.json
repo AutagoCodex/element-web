@@ -26,6 +26,11 @@
     "default_country_code": "GB",
     "show_labs_settings": false,
     "features": {},
+    "giphy": {
+        "api_key": "YOUR_GIPHY_API_KEY",
+        "limit": 20,
+        "rating": "pg-13"
+    },
     "default_federate": true,
     "default_theme": "light",
     "room_directory": {
